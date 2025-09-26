@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attack Panel - Cyber Neon</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+body {
+  background: radial-gradient(circle at top, #0f0f1c, #050510);
+  font-family: 'Orbitron', sans-serif;
+  color: #eee;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 15px;
+  overflow: hidden;
+  position: relative;
+  cursor: crosshair;
+}
+
+/* grid animasi neon */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(#1a1a40 1px, transparent 1px),
+                    linear-gradient(90deg, #1a1a40 1px, transparent 1px);
+  background-size: 40px 40px;
+  z-index:-2;
+  animation: gridmove 25s linear infinite;
+  opacity:0.3;
+}
+@keyframes gridmove {
+  from { background-position:0 0; }
+  to { background-position:40px 40px; }
+}
+
+.panel {
+  background: linear-gradient(145deg, #141433, #0d0d22);
+  border: 2px solid #7a5cff;
+  border-radius: 16px;
+  box-shadow: 0 0 30px #7a5cff55, 0 0 60px #00eaff33, inset 0 0 20px #7a5cff44, inset 0 0 40px #00eaff33;
+  padding: 32px 28px;
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+  animation: fadeIn 1s ease;
+  position: relative;
+}
+@keyframes fadeIn {
+  from { opacity:0; transform:scale(0.95); }
+  to { opacity:1; transform:scale(1); }
+}
+
+.logo {
+  font-size: 56px;
+  margin-bottom: 16px;
+  text-shadow: 0 0 30px #00eaff, 0 0 55px #7a5cff;
+  animation: glow 2.5s infinite alternate;
+  display: flex;
+  justify-content: center;
+}
+.logo img {
+  width: 80px;
+  filter: drop-shadow(0 0 20px #00eaff);
+  animation: logoPulse 3.5s ease-in-out infinite;
+}
+@keyframes glow {
+  from { text-shadow: 0 0 20px #00eaff, 0 0 40px #7a5cff; }
+  to { text-shadow: 0 0 50px #7a5cff, 0 0 80px #00eaff; }
+}
+@keyframes logoPulse {
+  0%, 100% { filter: drop-shadow(0 0 20px #00eaff); }
+  50% { filter: drop-shadow(0 0 40px #7a5cff); }
+}
+
+.panel h2 {
+  color: #00eaff;
+  margin: 10px 0 28px;
+  font-size: 26px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px #00eaff, 0 0 30px #7a5cff;
+}
+
+/* ===== FORM INPUT ===== */
+.input-group { margin-bottom: 18px; width: 100%; display: flex; flex-direction: column; }
+label { margin-bottom: 8px; font-size: 15px; color: #7a5cff; text-align: left; }
+input, select {
+  width: 100%; padding: 14px 16px; border: 2px solid #2d2d66; border-radius: 12px;
+  background: #1c1c3a; color: #f0f0f0; font-size: 15px; outline: none; box-sizing: border-box;
+  transition: 0.4s; text-shadow: 0 0 4px #000000cc; font-weight: 600;
+}
+input::placeholder { color:#5555aa; font-weight:400; }
+input:focus, select:focus { border-color: #00eaff; box-shadow:0 0 25px #00eaff; background:#222244; }
+
+/* ===== BUTTON ===== */
+.btn {
+  width:100%; padding:16px; background:linear-gradient(90deg,#7a5cff,#00eaff);
+  border:none; border-radius:14px; color:#fff; font-size:16px; font-weight:700;
+  cursor:pointer; text-transform:uppercase; box-shadow:0 0 25px #00eaffcc,0 0 50px #7a5cffcc;
+  position:relative; overflow:hidden;
+}
+.btn:hover { transform: translateY(-4px); box-shadow:0 0 40px #7a5cffee,0 0 70px #00eaffee; }
+
+/* ===== PROGRESS ===== */
+.progress { margin-top:22px; background:#1c1c3a; border-radius:14px; height:18px; width:100%; overflow:hidden; box-shadow: inset 0 0 12px #000000cc; position:relative; }
+.progress-bar { width:0%; height:100%; background:linear-gradient(270deg,#00eaff,#7a5cff,#00eaff); background-size:600% 600%; transition:width 0.3s linear; }
+
+/* ===== STATUS ===== */
+.server-status { margin-top:18px; font-size:15px; color:#0f0; text-shadow:0 0 8px #0f0; font-weight:700; letter-spacing:0.5px; }
+
+/* ===== FOOTER ===== */
+footer { margin-top:22px; text-align:center; font-size:13px; color:#888; }
+
+/* ===== PARTIKEL ===== */
+#particles {
+  position:fixed; top:0; left:0; right:0; bottom:0; pointer-events:none; z-index:-3;
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div class="panel">
+<div class="logo">
+  <img src="https://files.catbox.moe/ov27d7.png" alt="Catbox Logo">
+</div>
+<h2>High location</h2>
+<form id="attackForm" method="post">
+  <div class="input-group">
+    <label for="link">Target URL / IP</label>
+    <input type="text" name="link" id="link" placeholder="https://example.com" required autocomplete="off">
+  </div>
+  <div class="input-group">
+    <label for="metode">Metode</label>
+    <select name="metode" id="metode" required>
+      {% for m in methods %}
+      <option value="{{ m }}">{{ m }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="input-group">
+    <label for="threads">Threads</label>
+    <input type="number" name="threads" id="threads" placeholder="contoh: 100" required min="1" max="10000">
+  </div>
+  <div class="input-group">
+    <label for="timer">Time (detik)</label>
+    <input type="number" name="timer" id="timer" placeholder="contoh: 30" required min="1" max="3600">
+  </div>
+  <button type="submit" class="btn">Attack</button>
+</form>
+
+<div class="progress" id="progress">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="server-status">🟢 Server Connected...</div>
+<footer>© 2025 Season - Smooth / BrainLock.</footer>
+</div>
+
+<script>
+// Partikel neon
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let width = window.innerWidth, height = window.innerHeight;
+canvas.width = width; canvas.height = height;
+let particlesArray = [];
+const maxParticles = 120;
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random()*width;
+    this.y = Math.random()*height;
+    this.size = Math.random()*2+1.5;
+    this.speedX=(Math.random()-0.5)*0.4;
+    this.speedY=(Math.random()-0.5)*0.4;
+    this.color=`rgba(122,92,255,${Math.random()*0.7+0.3})`;
+    this.baseSize=this.size; this.glow=0; this.glowDirection=1;
+  }
+  update() {
+    this.x+=this.speedX; this.y+=this.speedY;
+    if(this.x<0)this.x=width; else if(this.x>width)this.x=0;
+    if(this.y<0)this.y=height; else if(this.y>height)this.y=0;
+    this.glow+=this.glowDirection*0.06;
+    if(this.glow>1||this.glow<0)this.glowDirection*=-1;
+    this.size=this.baseSize+this.glow;
+  }
+  draw() {
+    ctx.shadowColor=this.color; ctx.shadowBlur=15;
+    ctx.fillStyle=this.color;
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0;
+  }
+}
+
+function createParticles(){ particlesArray=[]; for(let i=0;i<maxParticles;i++){particlesArray.push(new Particle());} }
+function animateParticles(){ ctx.clearRect(0,0,width,height); particlesArray.forEach(p=>{p.update(); p.draw();}); requestAnimationFrame(animateParticles); }
+window.addEventListener('resize',()=>{ width=window.innerWidth;height=window.innerHeight;canvas.width=width;canvas.height=height; createParticles(); });
+createParticles(); animateParticles();
+
+// Progress & submit
+document.getElementById("attackForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const link = document.getElementById("link").value;
+  const metode = document.getElementById("metode").value;
+  const threads = document.getElementById("threads").value;
+  const timer = document.getElementById("timer").value;
+
+  fetch("/", {
+    method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:`link=${encodeURIComponent(link)}&metode=${encodeURIComponent(metode)}&threads=${encodeURIComponent(threads)}&timer=${encodeURIComponent(timer)}`
+  });
+
+  let bar = document.getElementById("progressBar");
+  bar.style.width="0%";
+  let widthProgress=0;
+  const interval = setInterval(()=>{
+    if(widthProgress>=100) clearInterval(interval);
+    else { widthProgress+=1; bar.style.width=widthProgress+"%"; }
+  }, (timer*1000)/100);
+});
+</script>
+</body>
+</html>
